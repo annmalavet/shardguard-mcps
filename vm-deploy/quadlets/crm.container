@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: crm
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-crm:latest
+ContainerName=sg-crm
+PublishPort=127.0.0.1:8006:8080
+EnvironmentFile=%h/.config/shardguard-mcps/crm.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

@@ -146,12 +146,40 @@ def update_legal_record_status(record_id: str, status: str) -> str:
 
 
 if __name__ == "__main__":
+    import hmac
+    import sys
     import uvicorn
+
+    _expected_token = os.environ.get("MCP_BEARER_TOKEN")
+    if not _expected_token:
+        print("ERROR: MCP_BEARER_TOKEN not set — refusing to start.", file=sys.stderr)
+        sys.exit(1)
+    _expected_bytes = _expected_token.encode()
 
     _inner = mcp.streamable_http_app()
 
+    async def _send_401(send):
+        await send({
+            "type": "http.response.start",
+            "status": 401,
+            "headers": [
+                (b"content-type", b"application/json"),
+                (b"www-authenticate", b'Bearer realm="shardguard-mcp"'),
+            ],
+        })
+        await send({"type": "http.response.body", "body": b'{"error":"unauthorized"}'})
+
     async def _app(scope, receive, send):
         if scope["type"] == "http":
+            auth = b""
+            for k, v in scope["headers"]:
+                if k.lower() == b"authorization":
+                    auth = v
+                    break
+            presented = auth[7:] if auth[:7].lower() == b"bearer " else b""
+            if not hmac.compare_digest(presented, _expected_bytes):
+                await _send_401(send)
+                return
             scope = dict(scope)
             scope["headers"] = [
                 (k, v) for k, v in scope["headers"] if k.lower() != b"host"

@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: customer-records
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-customer-records:latest
+ContainerName=sg-customer-records
+PublishPort=127.0.0.1:8007:8080
+EnvironmentFile=%h/.config/shardguard-mcps/customer-records.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

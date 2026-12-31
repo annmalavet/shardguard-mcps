@@ -1,0 +1,25 @@
+[Unit]
+Description=ShardGuard MCP: financial-records
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-financial-records:latest
+ContainerName=sg-financial-records
+PublishPort=127.0.0.1:8001:8080
+EnvironmentFile=%h/.config/shardguard-mcps/financial-records.env
+Environment=PORT=8080
+# Rootless: no ambient caps, read-only FS, tmpfs for anything that needs write.
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+# Restart on failure, backed off.
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

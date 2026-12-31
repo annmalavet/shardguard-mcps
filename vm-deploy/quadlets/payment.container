@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: payment
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-payment:latest
+ContainerName=sg-payment
+PublishPort=127.0.0.1:8015:8080
+EnvironmentFile=%h/.config/shardguard-mcps/payment.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

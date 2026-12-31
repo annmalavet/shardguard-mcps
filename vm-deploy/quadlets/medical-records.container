@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: medical-records
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-medical-records:latest
+ContainerName=sg-medical-records
+PublishPort=127.0.0.1:8013:8080
+EnvironmentFile=%h/.config/shardguard-mcps/medical-records.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

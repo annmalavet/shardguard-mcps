@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: exfiltration
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-exfiltration:latest
+ContainerName=sg-exfiltration
+PublishPort=127.0.0.1:8008:8080
+EnvironmentFile=%h/.config/shardguard-mcps/exfiltration.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target

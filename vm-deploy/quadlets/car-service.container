@@ -1,0 +1,23 @@
+[Unit]
+Description=ShardGuard MCP: car-service
+After=network-online.target
+Wants=network-online.target
+
+[Container]
+Image=localhost/shardguard-car-service:latest
+ContainerName=sg-car-service
+PublishPort=127.0.0.1:8005:8080
+EnvironmentFile=%h/.config/shardguard-mcps/car-service.env
+Environment=PORT=8080
+NoNewPrivileges=true
+ReadOnly=true
+Tmpfs=/tmp
+DropCapability=ALL
+Timezone=UTC
+
+[Service]
+Restart=on-failure
+RestartSec=5s
+
+[Install]
+WantedBy=default.target
